@@ -1,0 +1,26 @@
+{
+  "存放路径": {
+    "type": "string",
+    "description": "下载图片的存放路径",
+    "hint": "开启下载后，图片将保存到此目录",
+    "default": "/storage/emulated/0/机器人文件/Pixiv"
+  },
+  "下载后清除": {
+    "type": "bool",
+    "description": "下载后自动清理图片文件",
+    "hint": "开启后，发送完图片会自动删除本地文件，节省存储空间",
+    "default": false
+  },
+  "发送白名单": {
+    "type": "list",
+    "description": "允许发送图片的群号白名单",
+    "hint": "仅在这些群中自动发送追踪到的图片。留空表示不限制",
+    "default": []
+  },
+  "是否私聊回复": {
+    "type": "bool",
+    "description": "开启后新图也私聊发送给管理员",
+    "hint": "开启后，追踪到新作品时会同时私聊发送一份给管理员",
+    "default": false
+  }
+}

@@ -1,14 +1,59 @@
-# astrbot-plugin-helloworld
+# Pixiv追踪插件
 
-AstrBot 插件模板 / A template plugin for AstrBot plugin feature
+追踪Pixiv画师新作品，定时检查并自动发送到群。
 
-> [!NOTE]
-> This repo is just a template of [AstrBot](https://github.com/AstrBotDevs/AstrBot) Plugin.
-> 
-> [AstrBot](https://github.com/AstrBotDevs/AstrBot) is an agentic assistant for both personal and group conversations. It can be deployed across dozens of mainstream instant messaging platforms, including QQ, Telegram, Feishu, DingTalk, Slack, LINE, Discord, Matrix, etc. In addition, it provides a reliable and extensible conversational AI infrastructure for individuals, developers, and teams. Whether you need a personal AI companion, an intelligent customer support agent, an automation assistant, or an enterprise knowledge base, AstrBot enables you to quickly build AI applications directly within your existing messaging workflows.
+## 功能
 
-# Supports
+- 每日多次定时检查（支持多个时间点），自动发现所有追踪画师的新作品
+- 发现新作品自动发送到群（图片 + 自定义文字模板）
+- 支持R18过滤，自动跳过限制级作品
+- 可选下载到本地 + 发送后自动清理
+- 可设置白名单，仅允许在指定群发送
+- 支持手动检查，随时获取最新作品
 
-- [AstrBot Repo](https://github.com/AstrBotDevs/AstrBot)
-- [AstrBot Plugin Development Docs (Chinese)](https://docs.astrbot.app/dev/star/plugin-new.html)
-- [AstrBot Plugin Development Docs (English)](https://docs.astrbot.app/en/dev/star/plugin-new.html)
+## 指令
+
+| 指令 | 说明 |
+|------|------|
+| `/pixiv` | 显示所有指令的帮助列表 |
+| `/时间设定 HH:MM` | 设置每天检查时间（单次），例如 `/时间设定 12:30` |
+| `/时间设定 HH:MM,HH:MM,...` | 设置每天多个检查时间，例如 `/时间设定 08:00,12:00,20:00` |
+| `/添加追踪 画师UID` | 新增追踪画师，输入Pixiv画师UID（纯数字），例如 `/添加追踪 35692440` |
+| `/查看追踪名单` | 查看所有追踪中的画师列表及最新作品ID |
+| `/移除追踪 序号` | 按序号移除追踪画师，序号来自 `/查看追踪名单`，例如 `/移除追踪 2` |
+| `/手动检查` | 立即检查所有追踪画师的最新作品并发送到群。若画师无新作品，则发送最新一张并注明 |
+| `/发送模板` | 自定义发送文字模板。用法：`/发送模板 「作品名字」 - 「作品id」`，不加参数查看当前模板。可用占位符：`「作品名字」` `「作品id」` |
+
+## 配置（WebUI）
+
+在 AstrBot WebUI → 插件管理 → Pixiv追踪 中配置：
+
+| 配置项 | 类型 | 默认值 | 说明 |
+|--------|------|--------|------|
+| 存放路径 | 字符串 | `/storage/emulated/0/机器人文件/Pixiv` | 下载图片的存放目录。留空则不下载，仅转发URL |
+| 下载后清除 | 布尔 | `false` | 开启后发送完图片自动删除本地文件 |
+| 发送白名单 | 列表 | `[]` | 仅在这些群自动发送图片。留空则发给所有用过指令的群 |
+| 是否私聊回复 | 布尔 | `false` | 开启后新作品会同时私聊发送给管理员 |
+
+## 数据文件
+
+追踪数据保存在：
+```
+/root/AstrBot/data/plugin_data/astrbot_plugin_pixiv_tracker/tracker_data.json
+```
+
+包含检查时间和画师列表（画师名、UID、最新作品ID）。
+
+## 注意事项
+
+- 图片通过 `pixiv.re` 第三方镜像站获取，如果链接失效可开启下载模式保留本地备份
+- R18作品会自动跳过，不会下载或发送
+- 添加画师时插件会自动查询画师名并记录最新作品ID，不会重复下载旧作品
+- 默认检查时间：08:00、12:00、20:00
+
+## 版本
+
+v1.1.0 — 2026-05-19
+- 新增 `/移除追踪 序号` 指令，按序号移除画师
+- 新增 `/pixiv` 指令，显示所有可用指令帮助
+- 新增「是否私聊回复」配置项，开后可私聊通知管理员
